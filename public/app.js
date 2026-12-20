@@ -682,7 +682,9 @@ body.addEventListener("touchend", () => { if (drag) dragEnd(); });
 window.addEventListener("resize", () => setSheet(state.sheet));
 
 // ---------- compass: one button for north-up and "turn the map with me" ----------
-const canFollow = "DeviceOrientationEvent" in window && touch;
+// Browsers hide DeviceOrientationEvent on plain http, so on a phone over http
+// we still offer the compass and explain that it needs the https address.
+const canFollow = touch && (!window.isSecureContext || "DeviceOrientationEvent" in window);
 const absEvent = "ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation";
 let sx = 0, sy = 0, gotReading = false, rafPending = false, lastAccuracyHint = 0, lastAheadKey = "";
 
