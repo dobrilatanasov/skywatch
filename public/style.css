@@ -74,7 +74,7 @@ svg { stroke: currentColor; stroke-width: 1.8; fill: currentColor; stroke-lineca
 #sug li small { display: block; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #sug li:hover, #sug li.active { background: var(--bg-2); }
 #sug li.muted { color: var(--text-2); cursor: default; }
-.icon-btn { width: 40px; height: 40px; flex: none; border-radius: 20px; border: none; background: transparent; display: grid; place-items: center; }
+.icon-btn { width: 40px; height: 40px; flex: none; border-radius: 20px; border: none; background: transparent; display: grid; place-items: center; color: inherit; }
 .icon-btn:hover, .icon-btn[aria-expanded="true"] { background: var(--bg-2); }
 .icon-btn svg { width: 22px; height: 22px; }
 .status { margin-left: auto; font-size: 12px; color: var(--text-2); white-space: nowrap; display: flex; align-items: center; gap: 6px; }

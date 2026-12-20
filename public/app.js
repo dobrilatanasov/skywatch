@@ -304,6 +304,12 @@ async function poll() {
     setStatus(body.stale ? "stale" : "live", body.stale ? "Delayed" : "Live");
     $("src").textContent = body.source;
     if (state.compass) updateAhead(true);
+    // board.html links here as #<hex> to show one plane.
+    const want = decodeURIComponent(location.hash.slice(1));
+    if (want && state.planes.some((p) => p.hex === want)) {
+      history.replaceState(null, "", location.pathname + location.search);
+      select(want, "list");
+    }
     drawPlanes();
     renderList();
     renderDetail();

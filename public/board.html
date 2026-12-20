@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skywatch board</title>
+<meta name="theme-color" content="#0d0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<header class="bhead">
+  <div class="btitle">
+    <div class="bplace" id="place">Skies over …</div>
+    <div class="bsub" id="sub">Flights around you, closest first</div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Which flights">
+    <button type="button" role="tab" data-tab="all" aria-selected="true">All <span class="n" id="n-all"></span></button>
+    <button type="button" role="tab" data-tab="arr">Arrivals <span class="n" id="n-arr"></span></button>
+    <button type="button" role="tab" data-tab="dep">Departures <span class="n" id="n-dep"></span></button>
+    <button type="button" role="tab" data-tab="over">Overflights <span class="n" id="n-over"></span></button>
+  </nav>
+  <div class="bclock" id="clock" aria-label="Local time">--:--</div>
+  <div class="bbtns">
+    <a class="bbtn" href="./" title="Back to the map" aria-label="Back to the map">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="none"/><path d="M9 4v14M15 6v14" fill="none"/></svg><span>Map</span></a>
+    <button class="bbtn" id="fs" type="button" title="Full screen" aria-label="Full screen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none"/></svg><span>Full screen</span></button>
+  </div>
+</header>
+
+<div class="cols" aria-hidden="true">
+  <span class="c-time">Time</span><span class="c-flight">Flight</span><span class="c-from">From</span><span class="c-to">To</span>
+  <span class="c-type">Aircraft</span><span class="c-alt">Altitude</span><span class="c-dist">Distance</span><span class="c-status">Status</span>
+</div>
+<main class="board" id="board" aria-live="off"></main>
+<footer class="bfoot">
+  <span id="page"></span>
+  <span id="updated">Loading…</span>
+  <span>Planes: adsb.fi · Routes: adsbdb (checked against each plane's heading)</span>
+</footer>
+<script type="module" src="board.js"></script>
+</body>
+</html>

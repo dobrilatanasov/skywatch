@@ -33,6 +33,11 @@ type rawAC struct {
 	Lat       *float64        `json:"lat"`
 	Lon       *float64        `json:"lon"`
 	SeenPos   *float64        `json:"seen_pos"`
+	OAT       *float64        `json:"oat"`  // outside air temperature, °C
+	WS        *float64        `json:"ws"`   // wind speed, knots
+	WD        *float64        `json:"wd"`   // wind from, degrees
+	Mach      *float64        `json:"mach"` // speed as a fraction of the speed of sound
+	DBFlags   int             `json:"dbFlags"`
 }
 
 // altitude returns the barometric altitude in feet, and whether the plane says it is on the ground.
@@ -205,10 +210,15 @@ type Aircraft struct {
 	Squawk    string     `json:"squawk,omitempty"`
 	Emergency string     `json:"emergency,omitempty"`
 	Category  string     `json:"category,omitempty"`
-	Age       float64    `json:"age"`     // seconds since the position was received
-	DistKm    float64    `json:"distKm"`  // from the viewer
-	Bearing   float64    `json:"bearing"` // from the viewer, degrees true
-	Elev      float64    `json:"elev"`    // degrees above the viewer's horizon
+	Age       float64    `json:"age"`               // seconds since the position was received
+	DistKm    float64    `json:"distKm"`            // from the viewer
+	Bearing   float64    `json:"bearing"`           // from the viewer, degrees true
+	Elev      float64    `json:"elev"`              // degrees above the viewer's horizon
+	OAT       *int       `json:"oat,omitempty"`     // °C outside the plane
+	WindKt    *int       `json:"windKt,omitempty"`  // wind at the plane
+	WindDir   *int       `json:"windDir,omitempty"` // wind from, degrees
+	Mach      *float64   `json:"mach,omitempty"`
+	Military  bool       `json:"military,omitempty"`
 	Airline   *Airline   `json:"airline,omitempty"`
 	Route     *RouteView `json:"route,omitempty"`
 }
@@ -262,6 +272,8 @@ func toAircraft(r *rawAC, lat, lon, maxKm float64) (Aircraft, bool) {
 	if r.SeenPos != nil {
 		a.Age = *r.SeenPos
 	}
+	a.OAT, a.WindKt, a.WindDir, a.Mach = iptr(r.OAT), iptr(r.WS), iptr(r.WD), r.Mach
+	a.Military = r.DBFlags&1 != 0 // readsb database flag 1 = military
 	h := 0.0
 	if r.AltGeom != nil && !ground {
 		h = *r.AltGeom * 0.3048
