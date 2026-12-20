@@ -178,9 +178,22 @@ func (r *Routes) fetch(ctx context.Context, cs string) (*Route, time.Duration) {
 	}
 	out := &Route{Origin: fr.FlightRoute.Origin.airport(), Dest: fr.FlightRoute.Destination.airport()}
 	if al := fr.FlightRoute.Airline; al != nil && al.Name != "" {
-		out.Airline = &Airline{Name: al.Name, IATA: al.IATA, ICAO: al.ICAO}
+		out.Airline = &Airline{Name: al.Name, IATA: fixIATA(al.ICAO, al.IATA), ICAO: al.ICAO}
 	}
 	return out, 6 * time.Hour
+}
+
+// adsbdb has the wrong IATA code for some airlines, which shows another
+// airline's logo. Keyed by ICAO code.
+var iataFix = map[string]string{
+	"PGT": "PC", // Pegasus; adsbdb says H9 (Himalaya Airlines)
+}
+
+func fixIATA(icao, iata string) string {
+	if v, ok := iataFix[icao]; ok {
+		return v
+	}
+	return iata
 }
 
 // checkRoute decides whether a stored route fits what the plane is doing now.

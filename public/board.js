@@ -218,10 +218,7 @@ function badgeHTML(a) {
   const style = tint ? ` style="--tint:${tint.bg};--ink:${tint.ink}"` : "";
   return `<span class="badge${tint ? " tinted" : ""}"${style} data-iata="${esc(iata || "")}" title="${esc(a.airline?.name || "")}">${code}</span>`;
 }
-// Where the logo service has the wrong logo for a code.
-const FIXED_TINTS = { PC: { bg: "#fdc300", ink: "#15171c" } }; // Pegasus (avs.io shows another airline)
 function tintOf(iata) {
-  if (FIXED_TINTS[iata]) return FIXED_TINTS[iata];
   if (savedTints[iata] !== undefined) return savedTints[iata];
   if (tints.has(iata)) return tints.get(iata);
   tints.set(iata, "");

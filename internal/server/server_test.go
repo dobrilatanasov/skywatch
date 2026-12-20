@@ -161,3 +161,12 @@ func TestAPIUnderBasePath(t *testing.T) {
 		t.Fatalf("second poll: %s", rec.Body.String())
 	}
 }
+
+func TestFixIATA(t *testing.T) {
+	if got := fixIATA("PGT", "H9"); got != "PC" {
+		t.Errorf("Pegasus: got %q, want PC", got)
+	}
+	if got := fixIATA("THY", "TK"); got != "TK" {
+		t.Errorf("Turkish: got %q, want TK", got)
+	}
+}

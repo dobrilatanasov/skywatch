@@ -122,6 +122,9 @@ body.kiosk .flap { font-size: 20px; }
 @media (max-width: 1100px) {
   :root { --grid: 110px minmax(140px, 1.1fr) minmax(100px, 1fr) minmax(100px, 1fr) 92px 176px; }
   .c-type, .c-alt { display: none; }
+  .bhead { flex-wrap: wrap; }
+  .btitle { flex: 1; }
+  .tabs { order: 4; margin: 0; flex-basis: 100%; justify-content: flex-start; }
   .stats, .facts-all { margin-left: 0; }
 }
 @media (max-width: 760px) {
