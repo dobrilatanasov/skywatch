@@ -1,0 +1,40 @@
+# Deploy on push: main -> trakia (production).
+# Runs on the self-hosted runner "trakia-skywatch" (labels: trakia, prod), which
+# deploys into the server's own clone at /srv/apps/skywatch (with its .env and data/).
+# Run again by hand: GitHub -> Actions -> Deploy -> Run workflow (branch main).
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# one deploy per branch at a time; a newer push waits for the running one
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  prod:
+    name: Production (trakia)
+    if: github.ref_name == 'main'
+    runs-on: [self-hosted, trakia, prod]
+    timeout-minutes: 30
+    env:
+      APP_DIR: /srv/apps/skywatch
+    steps:
+      - name: Get the new code into /srv/apps/skywatch
+        run: |
+          set -euo pipefail
+          cd "$APP_DIR"
+          test "$(git branch --show-current)" = main || { echo "server clone is not on main"; exit 1; }
+          echo "OLD_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          git fetch --quiet origin main
+          git merge --ff-only "$GITHUB_SHA"
+          git log -1 --format='Deploying %h %s (%an)'
+
+      - name: Build, back up data, restart, check health
+        run: bash "$APP_DIR/ci/deploy-docker.sh"

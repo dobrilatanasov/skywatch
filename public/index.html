@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skywatch</title>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Skywatch">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./" aria-label="Skywatch home">
+    <img src="icon.svg" alt="" width="22" height="22"><span>Skywatch</span>
+  </a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search a place" autocomplete="off" spellcheck="false" aria-label="Search a place" aria-controls="sug" aria-expanded="false">
+    <ul id="sug" role="listbox" hidden></ul>
+  </div>
+  <button id="gps" class="icon-btn" type="button" aria-label="Use my location" title="Use my location">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5" fill="none"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" fill="none"/></svg>
+  </button>
+  <select id="radius" aria-label="Search radius" title="Search radius"></select>
+  <button id="units" class="text-btn" type="button" title="Switch units"></button>
+  <span id="status" class="status" aria-live="polite"></span>
+</header>
+
+<main class="layout">
+  <div id="map" aria-label="Map of planes around you"></div>
+  <button id="here" class="float-pill" type="button" hidden>Show planes here</button>
+  <button id="compass" class="fab" type="button" hidden aria-pressed="false" aria-label="Turn the map with your phone">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none"/><path d="M12 4.5l3 7.5h-6z" class="needle-n"/><path d="M12 19.5l-3-7.5h6z" class="needle-s"/></svg>
+    <span id="compass-label">Compass</span>
+  </button>
+  <aside id="panel" class="panel">
+    <button id="grab" class="grab" type="button" aria-label="Show more or less of the list"><span></span></button>
+    <section id="detail" class="detail" hidden></section>
+    <div class="list-head">
+      <span id="count">Loading planes…</span>
+      <span id="facing" class="facing"></span>
+    </div>
+    <ul id="list" class="list"></ul>
+    <p class="credits">Planes: <span id="src">adsb.fi</span> · Routes: adsbdb · Logos: avs.io · Map: OpenFreeMap, © OpenStreetMap</p>
+  </aside>
+</main>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

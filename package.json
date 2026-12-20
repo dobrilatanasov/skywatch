@@ -1,0 +1,13 @@
+{
+  "name": "skywatch-vendor",
+  "private": true,
+  "description": "Only used to refresh public/vendor/. The app itself has no build step.",
+  "scripts": {
+    "vendor": "node tools/vendor.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "geomagnetism": "0.2.0",
+    "maplibre-gl": "6.23.0"
+  }
+}

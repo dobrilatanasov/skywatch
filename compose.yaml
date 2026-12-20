@@ -1,0 +1,25 @@
+# Skywatch with Docker Compose on trakia.
+#   data:  ./data -> /var/lib/skywatch (airline logo cache only; safe to delete)
+#   reached through the reverse proxy at /skywatch/
+# Start/update:  docker compose up -d --build
+services:
+  skywatch:
+    build: .
+    image: skywatch:local
+    container_name: skywatch
+    restart: unless-stopped
+    environment:
+      SKY_ADDR: 0.0.0.0:8085
+      SKY_BASE_PATH: /skywatch
+      SKY_DATA_DIR: /var/lib/skywatch
+      TZ: Europe/Sofia
+    ports:
+      - "127.0.0.1:8085:8085"
+    volumes:
+      - ./data:/var/lib/skywatch
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8085/skywatch/healthz | grep -q ok"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3

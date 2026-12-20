@@ -1,0 +1,3 @@
+# keep Unix line endings: the app is built and run on Linux (trakia)
+* text=auto eol=lf
+*.png binary
