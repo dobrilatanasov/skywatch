@@ -19,6 +19,10 @@ type Config struct {
 	BasePath string // e.g. "/skywatch"; "" when served at the root
 	DataDir  string // optional: disk cache for airline logos
 	Public   fs.FS  // the front end
+	// SecureURL is the https address of the app (Tailscale serve). The page
+	// offers it when opened over plain http, where browsers block location
+	// and the compass.
+	SecureURL string
 }
 
 type Server struct {
@@ -36,6 +40,9 @@ func New(ctx context.Context, cfg Config) *Server {
 	s.Routes.Start(ctx)
 
 	s.mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
+	s.mux.HandleFunc("GET /api/config", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, map[string]string{"secureUrl": cfg.SecureURL})
+	})
 	s.mux.HandleFunc("GET /api/aircraft", s.aircraft)
 	s.mux.HandleFunc("GET /api/geocode", s.geocode)
 	s.mux.HandleFunc("GET /api/reverse", s.reverse)

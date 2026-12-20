@@ -2,12 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Skywatch</title>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Skywatch">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -15,40 +17,77 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="map" aria-label="Map of planes around you"></div>
+
+<!-- Search bar: top bar on a computer, floating card on a phone -->
 <header class="top">
-  <a class="brand" href="./" aria-label="Skywatch home">
-    <img src="icon.svg" alt="" width="22" height="22"><span>Skywatch</span>
-  </a>
+  <a class="brand" href="./" aria-label="Skywatch home"><img src="icon.svg" alt="" width="24" height="24"><span>Skywatch</span></a>
   <div class="search" role="search">
-    <input id="q" type="search" placeholder="Search a place" autocomplete="off" spellcheck="false" aria-label="Search a place" aria-controls="sug" aria-expanded="false">
+    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none"/><path d="M16 16l4.5 4.5" fill="none"/></svg>
+    <input id="q" type="search" placeholder="Search a place" autocomplete="off" spellcheck="false" enterkeyhint="search"
+      aria-label="Search a place" aria-controls="sug" aria-expanded="false">
     <ul id="sug" role="listbox" hidden></ul>
   </div>
-  <button id="gps" class="icon-btn" type="button" aria-label="Use my location" title="Use my location">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5" fill="none"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" fill="none"/></svg>
+  <button id="settings-btn" class="icon-btn" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" fill="none"/><circle cx="16" cy="7" r="2" fill="none"/><circle cx="10" cy="17" r="2" fill="none"/></svg>
   </button>
-  <select id="radius" aria-label="Search radius" title="Search radius"></select>
-  <button id="units" class="text-btn" type="button" title="Switch units"></button>
   <span id="status" class="status" aria-live="polite"></span>
+  <div id="settings" class="popover" hidden>
+    <div class="set-row"><span>Search radius</span>
+      <div class="seg" id="seg-radius" role="radiogroup" aria-label="Search radius"></div></div>
+    <div class="set-row"><span>Units</span>
+      <div class="seg" id="seg-units" role="radiogroup" aria-label="Units">
+        <button type="button" role="radio" data-units="aviation">ft · kt · nm</button>
+        <button type="button" role="radio" data-units="metric">m · km/h · km</button>
+      </div></div>
+    <p class="set-note" id="set-place"></p>
+  </div>
 </header>
 
-<main class="layout">
-  <div id="map" aria-label="Map of planes around you"></div>
-  <button id="here" class="float-pill" type="button" hidden>Show planes here</button>
-  <button id="compass" class="fab" type="button" hidden aria-pressed="false" aria-label="Turn the map with your phone">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none"/><path d="M12 4.5l3 7.5h-6z" class="needle-n"/><path d="M12 19.5l-3-7.5h6z" class="needle-s"/></svg>
-    <span id="compass-label">Compass</span>
+<!-- Map buttons (right side) -->
+<div class="map-btns">
+  <button id="locate-btn" class="map-btn" type="button" aria-label="Use my location" title="Use my location">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" fill="none"/><circle cx="12" cy="12" r="6.5" fill="none"/><circle cx="12" cy="12" r="2.4"/></svg>
   </button>
-  <aside id="panel" class="panel">
-    <button id="grab" class="grab" type="button" aria-label="Show more or less of the list"><span></span></button>
-    <section id="detail" class="detail" hidden></section>
-    <div class="list-head">
-      <span id="count">Loading planes…</span>
-      <span id="facing" class="facing"></span>
+  <button id="compass-btn" class="map-btn compass" type="button" aria-label="North up" title="North up">
+    <svg viewBox="0 0 24 24" aria-hidden="true" id="needle"><path d="M12 3l3.6 9h-7.2z" class="n"/><path d="M12 21l-3.6-9h7.2z" class="s"/></svg>
+    <span class="compass-heading" id="compass-heading"></span>
+    <span class="dot" id="compass-dot" hidden></span>
+  </button>
+  <div id="zoom" class="zoom">
+    <button type="button" id="zoom-in" class="map-btn" aria-label="Zoom in">+</button>
+    <button type="button" id="zoom-out" class="map-btn" aria-label="Zoom out">−</button>
+  </div>
+</div>
+<button id="here" class="float-pill" type="button" hidden>Show planes here</button>
+
+<!-- List and details: side panel on a computer, bottom sheet on a phone -->
+<aside id="panel" class="panel">
+  <div class="sheet-head" id="sheet-head">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="head-row">
+      <div class="head-text">
+        <div class="head-title" id="count">Loading planes…</div>
+        <div class="head-sub" id="count-sub"></div>
+      </div>
+      <span id="facing" class="facing" hidden></span>
+      <button id="sheet-toggle" class="sheet-toggle" type="button" aria-label="Show the list">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none"/></svg>
+      </button>
     </div>
+  </div>
+  <div class="sheet-body" id="sheet-body">
+    <section id="detail" class="detail" hidden></section>
     <ul id="list" class="list"></ul>
-    <p class="credits">Planes: <span id="src">adsb.fi</span> · Routes: adsbdb · Logos: avs.io · Map: OpenFreeMap, © OpenStreetMap</p>
-  </aside>
-</main>
+    <p class="credits">Planes: <span id="src">adsb.fi</span> · Routes: adsbdb · Logos: avs.io · Map: OpenFreeMap, © OpenStreetMap contributors</p>
+  </div>
+</aside>
+
+<div id="notice" class="notice" role="dialog" aria-modal="false" aria-labelledby="notice-title" hidden>
+  <div class="notice-title" id="notice-title"></div>
+  <div class="notice-text" id="notice-text"></div>
+  <div class="notice-actions" id="notice-actions"></div>
+</div>
 <div id="toast" class="toast" role="status" hidden></div>
 <script type="module" src="app.js"></script>
 </body>

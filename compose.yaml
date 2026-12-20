@@ -12,6 +12,8 @@ services:
       SKY_ADDR: 0.0.0.0:8085
       SKY_BASE_PATH: /skywatch
       SKY_DATA_DIR: /var/lib/skywatch
+      # Location and the compass only work over https (Tailscale serve).
+      SKY_SECURE_URL: https://trakia.taile54c66.ts.net/skywatch/
       TZ: Europe/Sofia
     ports:
       - "127.0.0.1:8085:8085"

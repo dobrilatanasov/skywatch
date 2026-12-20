@@ -5,6 +5,7 @@
 //	SKY_ADDR       listen address (default 127.0.0.1:8085)
 //	SKY_BASE_PATH  path prefix the proxy passes on, e.g. /skywatch (default: none)
 //	SKY_DATA_DIR   folder for the airline logo cache (default: memory only)
+//	SKY_SECURE_URL https address offered when the page is opened over http
 package main
 
 import (
@@ -39,9 +40,10 @@ func main() {
 	}
 	addr := env("SKY_ADDR", "127.0.0.1:8085")
 	srv := server.New(ctx, server.Config{
-		BasePath: os.Getenv("SKY_BASE_PATH"),
-		DataDir:  os.Getenv("SKY_DATA_DIR"),
-		Public:   pub,
+		BasePath:  os.Getenv("SKY_BASE_PATH"),
+		DataDir:   os.Getenv("SKY_DATA_DIR"),
+		SecureURL: os.Getenv("SKY_SECURE_URL"),
+		Public:    pub,
 	})
 	hs := &http.Server{Addr: addr, Handler: srv, ReadHeaderTimeout: 10 * time.Second}
 	go func() {
